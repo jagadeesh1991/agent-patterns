@@ -1,0 +1,21 @@
+# The code that is searched: ripgrep and its libraries, MIT or Unlicense.
+# Cargo downloads it and checks it against Cargo.lock. It is never compiled.
+[package]
+name = "corpus"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ripgrep = "=15.1.0"
+ignore = "=0.4.25"
+globset = "=0.4.18"
+grep = "=0.4.1"
+grep-cli = "=0.1.12"
+grep-matcher = "=0.1.8"
+grep-pcre2 = "=0.1.9"
+grep-printer = "=0.3.1"
+grep-regex = "=0.1.14"
+grep-searcher = "=0.1.16"
+
+[workspace]

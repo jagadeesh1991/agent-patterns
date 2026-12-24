@@ -1,0 +1,22 @@
+[package]
+name = "retrieval"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Compares ways to find code, on the same questions"
+
+[dependencies]
+anyhow = "1.0.105"
+evals = { path = "../evals" }
+protobuf = "3.7.2"
+rayon = "1.12.0"
+scip = "0.10.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"] }
+tract-onnx = "0.23.12"
+tree-sitter = "0.27.3"
+tree-sitter-rust = "0.24.2"
