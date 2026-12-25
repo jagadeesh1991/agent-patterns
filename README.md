@@ -10,8 +10,8 @@ same questions, and the result is published whatever it shows.
 | [MCP server for code search](crates/code-search-mcp/README.md) | Measured | Callers it calls sure are right 95% of the time, against 42% for grep; but it finds fewer |
 | Structured output, agentic RAG | Not built | |
 
-It is part of a [larger plan](https://github.com/jagadeesh1991/ai-harness/blob/main/docs/PLAN.md) with
-[twenty projects](https://github.com/jagadeesh1991/ai-harness/blob/main/docs/PROJECTS.md), and ends in a software factory.
+It is part of a [larger plan](https://github.com/jagadeesh1991/rust-agent-harness/blob/main/docs/PLAN.md) with
+[twenty projects](https://github.com/jagadeesh1991/rust-agent-harness/blob/main/docs/PROJECTS.md), and ends in a software factory.
 
 ## Result: seven ways to find code
 
