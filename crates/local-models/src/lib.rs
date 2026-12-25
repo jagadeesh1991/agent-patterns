@@ -1,4 +1,6 @@
 //! Two small models that run on the CPU: one turns text into a vector, one judges a pair of texts.
+//!
+//! All paths are relative to the root of the workspace.
 
 use std::{collections::BTreeMap, fs, path::PathBuf, sync::Arc};
 
@@ -9,7 +11,10 @@ use sha2::{Digest, Sha256};
 use tokenizers::{EncodeInput, Tokenizer};
 use tract_onnx::prelude::*;
 
-use crate::corpus::{MODEL, RERANKER};
+mod download;
+
+use download::{MODEL, RERANKER};
+pub use download::{download, fetch_embedder, fetch_reranker, run};
 
 const DIMENSIONS: usize = 384;
 /// Text is padded to one of these lengths, in tokens. Longer text is cut off.
@@ -25,7 +30,7 @@ impl Model {
     fn load(directory: &str) -> Result<Self> {
         let mut tokenizer = Tokenizer::from_file(format!("{directory}/tokenizer.json"))
             .map_err(|e| anyhow!("{e}"))
-            .context("no model: run `retrieval fetch`")?;
+            .context("no model: run the `fetch` command")?;
         // The files ask for padding and truncation of their own.
         tokenizer.with_padding(None);
         tokenizer
@@ -160,7 +165,7 @@ mod tests {
 
     const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
 
-    /// Needs `retrieval fetch`.
+    /// Needs the models: `retrieval fetch`.
     #[test]
     #[ignore = "needs the model"]
     fn similar_sentences_are_close() {

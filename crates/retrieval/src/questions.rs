@@ -201,7 +201,7 @@ fn scip_index() -> Result<scip::types::Index> {
     fs::write(format!("{VENDOR}/Cargo.toml"), manifest)?;
     let mut analyzer = Command::new("rust-analyzer");
     analyzer.args(["scip", ".", "--output", "../index.scip"]);
-    corpus::run(analyzer.current_dir(VENDOR))?;
+    local_models::run(analyzer.current_dir(VENDOR))?;
     let bytes = fs::read("data/index.scip")?;
     Ok(scip::types::Index::parse_from_bytes(&bytes)?)
 }

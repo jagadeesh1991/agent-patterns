@@ -11,11 +11,9 @@ description = "Compares ways to find code, on the same questions"
 anyhow = "1.0.105"
 code-index = { path = "../code-index" }
 evals = { path = "../evals" }
+local-models = { path = "../local-models" }
 protobuf = "3.7.2"
-rayon = "1.12.0"
 scip = "0.10.0"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 sha2 = "0.11.3"
-tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"] }
-tract-onnx = "0.23.12"

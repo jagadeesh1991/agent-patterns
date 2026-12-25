@@ -1,0 +1,71 @@
+DEVELOPMENT
+Reused: share of pairs with the same meaning that hit. Wrong: share of the hits that were wrong.
+Fooled: share of pairs with another meaning that hit.
+
+Quora questions: 3000 pairs, 1055 with the same meaning
+                             reused   hits    wrong      95% range   fooled
+  Same words                   0.4%      4     0.0%      0.0-49.0%     0.0%
+  Similarity 0.80             77.7%   1178    30.4%     27.8-33.1%    18.4%
+    and no difference         50.0%    700    24.6%     21.5-27.9%     8.8%
+  Similarity 0.85             63.7%    909    26.1%     23.3-29.0%    12.2%
+    and no difference         42.0%    555    20.2%     17.1-23.7%     5.8%
+  Similarity 0.90             44.1%    585    20.5%     17.4-24.0%     6.2%
+    and no difference         30.1%    375    15.2%     11.9-19.2%     2.9%
+  Similarity 0.92             35.5%    447    16.3%     13.2-20.0%     3.8%
+    and no difference         24.7%    299    12.7%      9.4-17.0%     2.0%
+  Similarity 0.94             26.4%    319    12.5%      9.3-16.6%     2.1%
+    and no difference         19.1%    220     8.6%      5.6-13.1%     1.0%
+  Similarity 0.95             21.9%    262    11.8%      8.5-16.3%     1.6%
+    and no difference         16.2%    185     7.6%      4.6-12.3%     0.7%
+  Similarity 0.96             16.9%    199    10.6%      7.0-15.6%     1.1%
+    and no difference         12.8%    147     8.2%      4.7-13.7%     0.6%
+  Similarity 0.97             12.0%    137     7.3%      4.0-12.9%     0.5%
+    and no difference          9.5%    106     5.7%      2.6-11.8%     0.3%
+  Similarity 0.98              7.9%     87     4.6%      1.8-11.2%     0.2%
+    and no difference          6.4%     70     2.9%       0.8-9.8%     0.1%
+
+PAWS sentences: 3000 pairs, 1321 with the same meaning
+                             reused   hits    wrong      95% range   fooled
+  Same words                   0.8%     12     8.3%      1.5-35.4%     0.1%
+  Similarity 0.80             98.6%   2950    55.8%     54.0-57.6%    98.1%
+    and no difference         38.9%    554     7.2%       5.3-9.7%     2.4%
+  Similarity 0.85             97.5%   2908    55.7%     53.9-57.5%    96.5%
+    and no difference         38.5%    549     7.3%       5.4-9.8%     2.4%
+  Similarity 0.90             94.9%   2806    55.3%     53.5-57.1%    92.4%
+    and no difference         37.9%    539     7.1%       5.2-9.5%     2.3%
+  Similarity 0.92             92.5%   2701    54.8%     52.9-56.6%    88.1%
+    and no difference         36.6%    516     6.2%       4.4-8.6%     1.9%
+  Similarity 0.94             90.0%   2553    53.4%     51.5-55.4%    81.2%
+    and no difference         35.9%    500     5.2%       3.6-7.5%     1.5%
+  Similarity 0.95             87.5%   2451    52.8%     50.9-54.8%    77.1%
+    and no difference         35.0%    488     5.1%       3.5-7.5%     1.5%
+  Similarity 0.96             82.4%   2274    52.1%     50.1-54.2%    70.6%
+    and no difference         33.5%    466     4.9%       3.3-7.3%     1.4%
+  Similarity 0.97             75.5%   2010    50.4%     48.2-52.6%    60.3%
+    and no difference         31.0%    430     4.9%       3.2-7.4%     1.3%
+  Similarity 0.98             64.3%   1611    47.2%     44.8-49.7%    45.3%
+    and no difference         27.5%    377     3.7%       2.2-6.1%     0.8%
+
+TEST
+Reused: share of pairs with the same meaning that hit. Wrong: share of the hits that were wrong.
+Fooled: share of pairs with another meaning that hit.
+
+Quora questions: 10000 pairs, 3681 with the same meaning
+                             reused   hits    wrong      95% range   fooled
+  Same words                   0.4%     20    20.0%      8.1-41.6%     0.1%
+  Similarity 0.90             41.7%   1949    21.2%     19.5-23.1%     6.6%
+    and no difference         30.5%   1329    15.6%     13.7-17.6%     3.3%
+  Similarity 0.95             19.9%    849    13.5%     11.4-16.0%     1.8%
+    and no difference         15.6%    632     8.9%      6.9-11.3%     0.9%
+  Similarity 0.98              7.3%    300    10.3%      7.4-14.3%     0.5%
+    and no difference          5.7%    224     6.2%      3.8-10.2%     0.2%
+
+PAWS sentences: 5000 pairs, 2215 with the same meaning
+                             reused   hits    wrong      95% range   fooled
+  Same words                   0.8%     22    18.2%      7.3-38.5%     0.1%
+  Similarity 0.90             94.9%   4643    54.7%     53.3-56.2%    91.3%
+    and no difference         38.2%    909     6.8%       5.4-8.6%     2.2%
+  Similarity 0.95             86.8%   4046    52.5%     50.9-54.0%    76.2%
+    and no difference         35.9%    845     5.8%       4.4-7.6%     1.8%
+  Similarity 0.98             63.3%   2653    47.2%     45.3-49.1%    44.9%
+    and no difference         28.8%    676     5.5%       4.0-7.5%     1.3%

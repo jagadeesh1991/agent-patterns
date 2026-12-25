@@ -12,10 +12,9 @@ use code_index::{
     parse::Item,
 };
 
-use crate::{
-    embed::{self, Embedder, Reranker},
-    questions::Question,
-};
+use local_models::{Embedder, Reranker};
+
+use crate::questions::Question;
 
 /// How many results of each search are merged.
 const MERGED: usize = 100;
@@ -52,7 +51,7 @@ pub fn all(files: &[File], items: &[Item], questions: &[Question]) -> Result<Vec
     let queries = embedder.embed(&queries)?;
     let by_vector = |chunks: &[Chunk]| -> Result<Vec<Vec<usize>>> {
         let vectors = embedder.embed(&texts(chunks, files))?;
-        let search = |query: &Vec<f32>| embed::search(&vectors, query);
+        let search = |query: &Vec<f32>| local_models::search(&vectors, query);
         Ok(queries.iter().map(search).collect())
     };
 

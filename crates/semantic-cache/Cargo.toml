@@ -1,0 +1,15 @@
+[package]
+name = "semantic-cache"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Reuses answers for questions that mean the same, and refuses when that is not safe"
+
+[dependencies]
+anyhow = "1.0.105"
+local-models = { path = "../local-models" }
+parquet = { version = "56", default-features = false, features = ["snap"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"

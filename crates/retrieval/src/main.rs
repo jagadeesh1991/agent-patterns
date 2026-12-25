@@ -2,7 +2,6 @@
 
 mod callers;
 mod corpus;
-mod embed;
 mod questions;
 mod score;
 mod systems;
