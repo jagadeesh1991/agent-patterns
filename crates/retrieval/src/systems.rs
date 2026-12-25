@@ -7,7 +7,7 @@ use anyhow::Result;
 use crate::{
     chunk::{self, Chunk},
     corpus::File,
-    embed::{self, Embedder},
+    embed::{self, Embedder, Reranker},
     keyword::{Index, Terms},
     parse::Item,
     questions::Question,
@@ -15,6 +15,8 @@ use crate::{
 
 /// How many results of each search are merged.
 const MERGED: usize = 100;
+/// How many results the reranker reads.
+const RERANKED: usize = 30;
 /// The usual constant of reciprocal rank fusion.
 const RRF: f64 = 60.0;
 
@@ -79,6 +81,12 @@ pub fn all(files: &[File], items: &[Item], questions: &[Question]) -> Result<Vec
         chunks: chunks.clone(),
     };
 
+    let reranked = System {
+        name: "reranked",
+        ranked: rerank(&texts(&chunks, files), questions, &contextual.ranked)?,
+        chunks: chunks.clone(),
+    };
+
     let graph = Graph::new(items, &chunks);
     let add_users = |(question, ranked): (&Question, &Vec<usize>)| graph.rank(question, ranked);
     let graph = System {
@@ -90,7 +98,35 @@ pub fn all(files: &[File], items: &[Item], questions: &[Question]) -> Result<Vec
             .collect(),
         chunks,
     };
-    Ok(vec![basic, code_aware, keyword, hybrid, contextual, graph])
+    Ok(vec![
+        basic, code_aware, keyword, hybrid, contextual, reranked, graph,
+    ])
+}
+
+/// Lets a model that reads the question and the code together put the best results in order.
+fn rerank(
+    texts: &[String],
+    questions: &[Question],
+    ranked: &[Vec<usize>],
+) -> Result<Vec<Vec<usize>>> {
+    let top = |ranked: &[usize]| ranked.len().min(RERANKED);
+    let pairs: Vec<(&str, &str)> = questions
+        .iter()
+        .zip(ranked)
+        .flat_map(|(question, ranked)| {
+            let pair = |&chunk: &usize| (question.text.as_str(), texts[chunk].as_str());
+            ranked[..top(ranked)].iter().map(pair)
+        })
+        .collect();
+    let mut scores = Reranker::load()?.score(&pairs)?.into_iter();
+    let one = |ranked: &Vec<usize>| {
+        let (first, rest) = ranked.split_at(top(ranked));
+        let mut first: Vec<(usize, f32)> = first.iter().copied().zip(scores.by_ref()).collect();
+        first.sort_by(|a, b| b.1.total_cmp(&a.1));
+        let first = first.into_iter().map(|(chunk, _)| chunk);
+        first.chain(rest.iter().copied()).collect()
+    };
+    Ok(ranked.iter().map(one).collect())
 }
 
 fn texts(chunks: &[Chunk], files: &[File]) -> Vec<String> {

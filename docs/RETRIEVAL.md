@@ -16,6 +16,7 @@ flowchart LR
     V2 --> H((merge)) --> S4[Hybrid]
     K --> H
     P --> X[+ file and type name] --> H2((merge)) --> S5[Contextual]
+    S5 --> M[+ second model] --> S7[Reranked]
     S5 --> G[+ call graph] --> S6[Graph]
 ```
 
@@ -26,9 +27,11 @@ flowchart LR
 | Keyword | [`keyword.rs`](../crates/retrieval/src/keyword.rs) | BM25. `WalkBuilder` is indexed whole and as `walk`, `builder` |
 | Hybrid | [`systems.rs`](../crates/retrieval/src/systems.rs) `merge` | Reciprocal rank fusion of the best 100 of each |
 | Contextual | `chunk.rs` `with_context` | Adds a line such as `// ignore-0.4.25 walk WalkBuilder::hidden`. Usually a model writes this context; here it comes from the parser, for free |
+| Reranked | `embed.rs` `Reranker` | A model reads the question together with each of the best 30 chunks of Contextual |
 | Graph | `systems.rs` `Graph` | If the question asks who uses a function, callers go first |
 
 The embedding model is all-MiniLM-L6-v2: small, general, and not trained mainly on code.
+The reranker is ms-marco-MiniLM-L6-v2, trained on web searches.
 
 ## The questions
 
@@ -64,9 +67,10 @@ Share found, with 95% intervals, on 200 questions of each kind:
 | Keyword | 40% (33–47) | 99% (97–100) | 82% (76–86) |
 | Hybrid | 61% (54–68) | 99% (97–100) | 71% (65–77) |
 | Contextual | 67% (60–73) | 98% (96–100) | 66% (60–72) |
+| Reranked | 63% (56–70) | 100% (99–100) | 68% (62–74) |
 | Graph | 67% (60–73) | 98% (96–100) | 97% (94–99) |
 
-Change against the system before, in points, compared question by question:
+Change against a simpler system, in points, compared question by question:
 
 | Change | Meaning | Name | Usage |
 |---|---|---|---|
@@ -74,6 +78,7 @@ Change against the system before, in points, compared question by question:
 | Code-aware → keyword | −28 (−36 to −22) | +4 (+1 to +8) | +35 (+29 to +42) |
 | Keyword → hybrid | +21 (+16 to +27) | 0 (−2 to +2) | −10 (−16 to −5) |
 | Hybrid → contextual | +6 (+1 to +11) | 0 (−2 to +2) | −5 (−10 to 0) |
+| Contextual → reranked | −4 (−9 to +2) | +2 (0 to +4) | +2 (−1 to +5) |
 | Contextual → graph | 0 | 0 | +31 (+25 to +37) |
 
 ### What it means
@@ -85,7 +90,9 @@ Change against the system before, in points, compared question by question:
    know the question, and a poor one when you do.
 3. **Context helps one kind and hurts another.** The added names help match a description. They also make a
    function look like a user of its own type.
-4. **So choose the search by the question.** The graph system does it for one kind, and gains 31 points there.
+4. **This reranker isn't worth its time.** It takes about 0.6 seconds per question on 4 cores, and only questions about names
+   may gain. Its training on web searches is a likely reason, but that wasn't tested. A reranker trained on code may do better.
+5. **So choose the search by the question.** The graph system does it for one kind, and gains 31 points there.
    Doing it for the others is the next step; an agent that picks its own tool is one way.
 
 ### And without RAG?
@@ -103,7 +110,7 @@ than a cent. This is an estimate. Whether answers from the full code would be be
 - **One small embedding model.** It reads 256 tokens per chunk and ignores the rest. A model trained on code
   could change the order of the systems.
 - **Finding is not answering.** The effect on a model's final answers needs a paid model, and is not measured.
-- **Not built yet:** reranking and agentic search.
+- **Not built yet:** agentic search.
 
 ## Repeat it
 
@@ -112,7 +119,7 @@ cargo run -p retrieval -- fetch
 cargo run -p retrieval -- test
 ```
 
-The code versions are fixed in [`corpus/Cargo.lock`](../corpus/Cargo.lock), the model by its checksum. The questions
+The code versions are fixed in [`corpus/Cargo.lock`](../corpus/Cargo.lock), the models by their checksums. The questions
 are in [`questions.json`](../crates/retrieval/questions.json); `retrieval questions` makes them again and needs
 `rust-analyzer`. The score of every question is in [`results/retrieval.json`](../results/retrieval.json).
 

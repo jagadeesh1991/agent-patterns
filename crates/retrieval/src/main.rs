@@ -22,7 +22,7 @@ use questions::{Kind, Question, Split};
 use systems::System;
 
 const USAGE: &str = "usage:
-  retrieval fetch [--code-only]   download the code and the model
+  retrieval fetch [--code-only]   download the code and the models
   retrieval questions             make the questions again (needs rust-analyzer)
   retrieval dev                   compare all systems on the development questions
   retrieval test                  compare all systems on the test questions, and save the result
@@ -34,11 +34,12 @@ const TOLERANCE: f64 = 0.02;
 const KINDS: [Kind; 3] = [Kind::Meaning, Kind::Name, Kind::Usage];
 
 /// Each system and the simpler one that it is compared with.
-const STEPS: [(&str, &str); 5] = [
+const STEPS: [(&str, &str); 6] = [
     ("code_aware", "basic"),
     ("keyword", "code_aware"),
     ("hybrid", "keyword"),
     ("contextual", "hybrid"),
+    ("reranked", "contextual"),
     ("graph", "contextual"),
 ];
 
