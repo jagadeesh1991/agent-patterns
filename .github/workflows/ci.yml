@@ -20,6 +20,8 @@ jobs:
       # Separately, so that Cargo picks the same features as for the runs below, and compiles the large libraries once.
       - run: cargo test --locked -p retrieval
       - run: cargo test --locked --workspace --exclude retrieval
+      - name: The gateway still gives the saved result
+        run: cargo run --locked -p gateway --example simulate | diff results/gateway.txt -
       - run: cargo run --locked -p retrieval -- fetch --code-only
       - name: Search is not worse than the saved result
         run: cargo run --locked -p retrieval -- gate

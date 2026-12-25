@@ -1,0 +1,13 @@
+listen = "127.0.0.1:8080"
+
+# Clients ask for the first model. The others replace it when it is down.
+routes = [
+    ["claude-opus-5-6", "claude-opus-5-5", "claude-sonnet-5-6"],
+    ["claude-sonnet-5-6", "claude-sonnet-5-5"],
+]
+
+[[team]]
+name = "demo"
+# The hash of the key `demo-key`. Make your own: gateway hash < key.txt
+key_sha256 = "c48a01f49fd0f2cc404bc3cbbc80e91457a3d41bb429a695243de4c61794155c"
+budget_usd = 5
