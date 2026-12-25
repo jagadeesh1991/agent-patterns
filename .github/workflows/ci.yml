@@ -17,7 +17,9 @@ jobs:
           key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
-      - run: cargo test --locked --workspace
+      # Separately, so that Cargo picks the same features as for the runs below, and compiles the large libraries once.
+      - run: cargo test --locked -p retrieval
+      - run: cargo test --locked --workspace --exclude retrieval
       - run: cargo run --locked -p retrieval -- fetch --code-only
       - name: Search is not worse than the saved result
         run: cargo run --locked -p retrieval -- gate
