@@ -7,10 +7,10 @@ same questions, and the result is published whatever it shows.
 |---|---|---|
 | [Finding code (RAG)](docs/RETRIEVAL.md) | Measured | No single search is best. Cutting code at function boundaries helps everywhere; merging searches can hurt |
 | [Evals and regression gate](docs/EVALS.md) | Works, runs in CI | A planted bug costs 16 points, and the gate blocks it |
-| [MCP server for code search](crates/code-search-mcp/README.md) | Measured | Callers it calls sure are right 95% of the time, against 42% for grep; but it finds fewer |
-| [LLM gateway](crates/gateway/README.md) | Measured in a simulation | Retries hardly help in an outage. A second model does, if the gateway stops asking the silent one |
+| [MCP server for code search](crates/code-search-mcp/README.md) | Measured | Callers it calls sure are right 95% of the time, but are only 55% of all callers. grep finds nearly all, and 42% of its answers are right |
+| [LLM gateway](crates/gateway/README.md) | Measured in a simulation | Retries hardly help in an outage. A second model does, if the gateway stops asking the silent one. If both are down for a minute, it loses 11% |
 | [Semantic cache](crates/semantic-cache/README.md) | Measured | Even the strictest setting reuses a wrong answer 6% of the time. Similar isn't the same |
-| [Guardrails](crates/guardrails/README.md) | Measured | Rules hide 95% of keys, cards, phone numbers and the like, but almost no names or addresses |
+| [Guardrails](crates/guardrails/README.md) | Measured | Rules hide 96% of card numbers and 91% of API keys, but only 62% of passwords and almost no names or addresses |
 | Structured output, agentic RAG | Not built | |
 
 It is part of a [larger plan](https://github.com/jagadeesh1991/rust-agent-harness/blob/main/docs/PLAN.md) with
