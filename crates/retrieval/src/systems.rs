@@ -1,15 +1,19 @@
 //! The ways to search that are compared.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::HashMap;
 
 use anyhow::Result;
 
-use crate::{
+use code_index::{
+    File,
+    calls::{self, Callers, Fit},
     chunk::{self, Chunk},
-    corpus::File,
-    embed::{self, Embedder, Reranker},
     keyword::{Index, Terms},
     parse::Item,
+};
+
+use crate::{
+    embed::{self, Embedder, Reranker},
     questions::Question,
 };
 
@@ -155,18 +159,12 @@ fn merge(a: &[Vec<usize>], b: &[Vec<usize>]) -> Vec<Vec<usize>> {
 struct Graph<'a> {
     items: &'a [Item],
     chunks: &'a [Chunk],
-    /// Callers by the name they call.
-    callers: HashMap<&'a str, BTreeSet<usize>>,
+    callers: Callers<'a>,
 }
 
 impl<'a> Graph<'a> {
     fn new(items: &'a [Item], chunks: &'a [Chunk]) -> Self {
-        let mut callers: HashMap<&str, BTreeSet<usize>> = HashMap::new();
-        for (index, item) in items.iter().enumerate() {
-            for call in &item.calls {
-                callers.entry(&call.name).or_default().insert(index);
-            }
-        }
+        let callers = Callers::new(items);
         Self {
             items,
             chunks,
@@ -181,35 +179,16 @@ impl<'a> Graph<'a> {
         let Some(name) = name.filter(|_| question.text.contains(" use ")) else {
             return ranked.to_vec();
         };
-        let (owner, name) = match name.rsplit_once("::") {
-            Some((owner, name)) => (Some(owner), name),
-            None => (None, name),
-        };
-        let Some(callers) = self.callers.get(name) else {
-            return ranked.to_vec();
-        };
+        let (owner, name) = calls::split(name);
+        let callers = self.callers.of(self.items, owner, name);
+        let callers: HashMap<usize, Fit> = callers.into_iter().map(|(fit, i)| (i, fit)).collect();
         let position: HashMap<usize, usize> = ranked.iter().copied().zip(0..).collect();
-        let mut first: Vec<(u8, usize, usize)> = Vec::new();
+        let mut first: Vec<(Fit, usize, usize)> = Vec::new();
         for (index, chunk) in self.chunks.iter().enumerate() {
-            let Some(item) = chunk.item.filter(|item| callers.contains(item)) else {
-                continue;
-            };
-            let item = &self.items[item];
-            let calls = || item.calls.iter().filter(|call| call.name == name);
-            // Best: `Glob::new()`. Then `x.new()` or `Self::new()`. Last: `Other::new()`.
-            let is_exact = calls().any(|c| c.owner.as_deref() == owner);
-            let own = |c: &str| c == "Self" && item.owner.as_deref() == owner;
-            let class = if (owner.is_some() && is_exact)
-                || calls().any(|c| c.owner.as_deref().is_some_and(own))
-            {
-                0
-            } else if calls().any(|c| c.owner.is_none()) {
-                1
-            } else {
-                2
-            };
-            let rank = position.get(&index).copied().unwrap_or(usize::MAX);
-            first.push((class, rank, index));
+            if let Some(&fit) = chunk.item.and_then(|item| callers.get(&item)) {
+                let rank = position.get(&index).copied().unwrap_or(usize::MAX);
+                first.push((fit, rank, index));
+            }
         }
         first.sort();
         let first: Vec<usize> = first.into_iter().map(|(_, _, index)| index).collect();

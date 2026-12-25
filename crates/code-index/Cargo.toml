@@ -1,0 +1,13 @@
+[package]
+name = "code-index"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Finds functions, types and calls in Rust code, and searches them by keyword"
+
+[dependencies]
+anyhow = "1.0.105"
+tree-sitter = "0.27.3"
+tree-sitter-rust = "0.24.2"

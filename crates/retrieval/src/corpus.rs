@@ -3,6 +3,7 @@
 use std::{collections::BTreeMap, fs, path::Path, process::Command};
 
 use anyhow::{Context, Result, ensure};
+use code_index::File;
 use sha2::{Digest, Sha256};
 
 pub const VENDOR: &str = "data/vendor";
@@ -28,24 +29,6 @@ const RERANKER_FILES: [(&str, &str, &str); 2] = [
         "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
     ),
 ];
-
-/// A source file. Lines are numbered from 0.
-pub struct File {
-    pub path: String,
-    pub lines: Vec<String>,
-}
-
-impl File {
-    /// The line as search systems see it, or `None` if it is hidden or blank.
-    ///
-    /// Doc comments are hidden, because the questions are made from them.
-    pub fn visible(&self, line: usize) -> Option<&str> {
-        let text = self.lines[line].as_str();
-        let start = text.trim_start();
-        let is_doc = start.starts_with("///") || start.starts_with("//!");
-        (!start.is_empty() && !is_doc).then_some(text)
-    }
-}
 
 /// Downloads the code and, if `with_models`, the two models. All are checked against checksums.
 pub fn fetch(with_models: bool) -> Result<()> {
@@ -107,10 +90,7 @@ pub fn load() -> Result<Vec<File>> {
         }
     }
     ensure!(!files.is_empty(), "no code found: run `retrieval fetch`");
-    let file = |(path, text): (String, String)| File {
-        path,
-        lines: text.lines().map(str::to_owned).collect(),
-    };
+    let file = |(path, text): (String, String)| File::new(path, &text);
     Ok(files.into_iter().map(file).collect())
 }
 

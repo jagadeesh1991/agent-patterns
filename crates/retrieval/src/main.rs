@@ -1,10 +1,8 @@
 //! Compares ways to find code, on the same questions.
 
-mod chunk;
+mod callers;
 mod corpus;
 mod embed;
-mod keyword;
-mod parse;
 mod questions;
 mod score;
 mod systems;
@@ -12,12 +10,14 @@ mod systems;
 use std::{collections::BTreeMap, fs, process::ExitCode};
 
 use anyhow::{Context, Result, bail};
+use code_index::{
+    File,
+    keyword::Terms,
+    parse::{self, Item},
+};
 use evals::{Estimate, Scores, Verdict};
 use serde::{Deserialize, Serialize};
 
-use corpus::File;
-use keyword::Terms;
-use parse::Item;
 use questions::{Kind, Question, Split};
 use systems::System;
 
@@ -26,6 +26,7 @@ const USAGE: &str = "usage:
   retrieval questions             make the questions again (needs rust-analyzer)
   retrieval dev                   compare all systems on the development questions
   retrieval test                  compare all systems on the test questions, and save the result
+  retrieval callers <dev|test>    compare the caller lookup of the MCP server with grep
   retrieval gate [--sabotage]     fail if keyword search got worse than the saved result";
 
 const RESULTS: &str = "results/retrieval.json";
@@ -84,6 +85,8 @@ fn main() -> Result<ExitCode> {
             print(&results);
             fs::write(RESULTS, serde_json::to_string_pretty(&results)? + "\n")?;
         }
+        ["callers", "dev"] => callers(Split::Dev)?,
+        ["callers", "test"] => callers(Split::Test)?,
         ["gate"] => return gate(Terms::SplitIdentifiers),
         ["gate", "--sabotage"] => return gate(Terms::WholeWords),
         _ => bail!("{USAGE}"),
@@ -145,6 +148,30 @@ fn compare(split: Split) -> Result<Results> {
         budget_chars: score::BUDGET,
         systems: scored.iter().map(result).collect(),
     })
+}
+
+fn callers(split: Split) -> Result<()> {
+    let (files, items) = code()?;
+    println!(
+        "{:<22}{:>18}{:>18}{:>10}",
+        "", "callers found", "answers right", "answered"
+    );
+    for way in callers::compare(&files, &items, &questions(split)?) {
+        let cell = |scores: &Scores| {
+            let e = evals::mean(scores).context("no questions")?;
+            let percent = |x: f64| format!("{:.0}", x * 100.0);
+            let range = format!("({}–{})", percent(e.low), percent(e.high));
+            Ok::<_, anyhow::Error>(format!("{}% {range}", percent(e.mean)))
+        };
+        println!(
+            "{:<22}{:>18}{:>18}{:>10}",
+            way.name,
+            cell(&way.found)?,
+            cell(&way.right)?,
+            way.right.len()
+        );
+    }
+    Ok(())
 }
 
 fn only(scores: &Scores, kind: Kind, questions: &[Question]) -> Scores {

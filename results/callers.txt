@@ -1,0 +1,5 @@
+                           callers found     answers right  answered
+grep `Type::name`            24% (18–30)       88% (80–95)        48
+grep `name`                100% (98–100)       42% (36–47)       199
+find_callers, sure           55% (48–62)       95% (92–98)       116
+find_callers, all            94% (91–97)       68% (63–73)       190

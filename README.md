@@ -7,10 +7,11 @@ same questions, and the result is published whatever it shows.
 |---|---|---|
 | [Finding code (RAG)](docs/RETRIEVAL.md) | Measured | No single search is best. Cutting code at function boundaries helps everywhere; merging searches can hurt |
 | [Evals and regression gate](docs/EVALS.md) | Works, runs in CI | A planted bug costs 16 points, and the gate blocks it |
+| [MCP server for code search](crates/code-search-mcp/README.md) | Measured | Callers it calls sure are right 95% of the time, against 42% for grep; but it finds fewer |
 | Structured output, agentic RAG | Not built | |
 
-It is part of a [larger plan](https://github.com/jagadeesh1991/ai-harness/blob/main/docs/PLAN.md) that
-ends in a software factory.
+It is part of a [larger plan](https://github.com/jagadeesh1991/ai-harness/blob/main/docs/PLAN.md) with
+[twenty projects](https://github.com/jagadeesh1991/ai-harness/blob/main/docs/PROJECTS.md), and ends in a software factory.
 
 ## Result: seven ways to find code
 
@@ -55,6 +56,8 @@ Needs Rust 1.94.1 or later, a C compiler, `curl` and `tar`.
 | Path | Content |
 |---|---|
 | `crates/evals` | Scores with intervals, paired comparison, regression gate |
+| `crates/code-index` | Parser, chunks, keyword search and callers, shared by the next two |
+| `crates/code-search-mcp` | The MCP server |
 | `crates/retrieval` | The seven systems, the questions, and the scoring |
 | `corpus/` | Names the exact versions of the code that is searched |
 | `results/` | Saved results, with the score of every question |

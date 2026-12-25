@@ -2,10 +2,10 @@
 
 use std::collections::BTreeSet;
 
+use code_index::File;
 use evals::Scores;
 
 use crate::{
-    corpus::File,
     questions::{Question, Span},
     systems::System,
 };
@@ -72,10 +72,9 @@ fn is_found(answer: &Span, files: &[File], seen: &BTreeSet<(usize, usize)>) -> b
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{
-        chunk::Chunk,
-        questions::{Kind, Split},
-    };
+    use code_index::chunk::Chunk;
+
+    use crate::questions::{Kind, Split};
 
     #[test]
     fn only_what_fits_counts() {

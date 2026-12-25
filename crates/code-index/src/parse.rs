@@ -3,7 +3,7 @@
 use anyhow::{Context, Result};
 use tree_sitter::{Node, Parser};
 
-use crate::corpus::File;
+use crate::File;
 
 /// A function, type, constant or macro.
 #[derive(Clone, Debug)]
@@ -24,6 +24,8 @@ pub struct Call {
     pub name: String,
     /// `Glob` in `Glob::new()`. Unknown for `x.new()`.
     pub owner: Option<String>,
+    /// `self.new()`, so the type is the one that the caller belongs to.
+    pub on_self: bool,
 }
 
 impl Item {
@@ -140,6 +142,8 @@ impl Walk<'_> {
             {
                 function = inner;
             }
+            let on_self = function.kind() == "field_expression"
+                && self.field(function, "value").as_deref() == Some("self");
             let call = match function.kind() {
                 "identifier" => Some((self.text(function), None)),
                 "field_expression" => self.field(function, "field").map(|name| (name, None)),
@@ -152,7 +156,11 @@ impl Walk<'_> {
                 }
                 _ => None,
             };
-            calls.extend(call.map(|(name, owner)| Call { name, owner }));
+            calls.extend(call.map(|(name, owner)| Call {
+                name,
+                owner,
+                on_self,
+            }));
         }
         for child in node.named_children(&mut node.walk()) {
             self.calls(child, calls);

@@ -11,10 +11,9 @@ use protobuf::Message;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use crate::{
-    corpus::{self, File, VENDOR},
-    parse::Item,
-};
+use code_index::{File, parse::Item};
+
+use crate::corpus::{self, VENDOR};
 
 pub const QUESTIONS: &str = "crates/retrieval/questions.json";
 

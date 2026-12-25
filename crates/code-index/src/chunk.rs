@@ -1,6 +1,6 @@
 //! Cuts code into the pieces that are searched.
 
-use crate::{corpus::File, parse::Item};
+use crate::{File, parse::Item};
 
 /// Longest chunk made by [`by_item`]. Few functions are longer.
 const LINES: usize = 40;
