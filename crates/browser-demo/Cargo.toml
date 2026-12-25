@@ -1,0 +1,17 @@
+[package]
+name = "browser-demo"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Guardrails, the cache's word check and the regression gate as WebAssembly, for agents.nayamgrid.com"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+evals = { path = "../evals" }
+guardrails = { path = "../guardrails" }
+semantic-cache = { path = "../semantic-cache", default-features = false }
+serde_json = "1"

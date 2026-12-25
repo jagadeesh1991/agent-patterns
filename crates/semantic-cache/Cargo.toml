@@ -7,9 +7,19 @@ license.workspace = true
 publish.workspace = true
 description = "Reuses answers for questions that mean the same, and refuses when that is not safe"
 
+[features]
+default = ["measure"]
+# The program that measures the cache. The library needs none of its dependencies.
+measure = ["dep:anyhow", "dep:local-models", "dep:parquet"]
+
+[[bin]]
+name = "semantic-cache"
+path = "src/main.rs"
+required-features = ["measure"]
+
 [dependencies]
-anyhow = "1.0.105"
-local-models = { path = "../local-models" }
-parquet = { version = "56", default-features = false, features = ["snap"] }
+anyhow = { version = "1.0.105", optional = true }
+local-models = { path = "../local-models", optional = true }
+parquet = { version = "56", default-features = false, features = ["snap"], optional = true }
 serde_json = "1.0.157"
 sha2 = "0.11.3"

@@ -64,7 +64,8 @@ Needs Rust 1.94.1 or later, a C compiler, `curl` and `tar`.
 | `crates/gateway` | The LLM gateway and its simulation |
 | `crates/guardrails` | Hides secrets and personal data from a model |
 | `crates/semantic-cache` | Reuses answers to similar questions |
-| `crates/local-models` | The two small models, shared by the previous and the next one |
+| `crates/browser-demo` | Guardrails, the cache's word check and the gate as WebAssembly: [try them](https://agents.nayamgrid.com/guardrails#try) |
+| `crates/local-models` | The two small models, shared by the cache and the next one |
 | `crates/retrieval` | The seven systems, the questions, and the scoring |
 | `corpus/` | Names the exact versions of the code that is searched |
 | `results/` | Saved results, with the score of every question |
