@@ -12,6 +12,7 @@ anthropic = "0.5.0"
 anyhow = "1"
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
 fastrand = "2"
+guardrails = { path = "../guardrails" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"

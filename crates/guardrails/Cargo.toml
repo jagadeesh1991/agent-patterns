@@ -1,0 +1,17 @@
+[package]
+name = "guardrails"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Hides secrets and personal data before a request reaches a model, and puts personal data back into the answer"
+
+[dependencies]
+regex = "1"
+serde_json = "1"
+
+[dev-dependencies]
+anyhow = "1"
+local-models = { path = "../local-models" }
+parquet = { version = "56", default-features = false, features = ["snap"] }

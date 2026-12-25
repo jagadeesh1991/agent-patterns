@@ -959,6 +959,7 @@ dependencies = [
  "anyhow",
  "axum",
  "fastrand",
+ "guardrails",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -1040,6 +1041,17 @@ dependencies = [
  "futures-core",
  "js-sys",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "guardrails"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "local-models",
+ "parquet",
+ "regex",
+ "serde_json",
 ]
 
 [[package]]

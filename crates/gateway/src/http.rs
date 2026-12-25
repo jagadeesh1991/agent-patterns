@@ -10,6 +10,7 @@ use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
+use guardrails::Vault;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
@@ -27,8 +28,14 @@ pub fn hash(key: &str) -> String {
 
 pub struct Gateway<U> {
     pub router: Router<U>,
-    /// The budget of each team, by the hash of its key.
-    pub teams: HashMap<String, Budget>,
+    /// By the hash of the key.
+    pub teams: HashMap<String, Team>,
+}
+
+pub struct Team {
+    pub budget: Budget,
+    /// Hides secrets and personal data from the API.
+    pub hide: bool,
 }
 
 pub fn app<U: Upstream + 'static>(gateway: Gateway<U>) -> axum::Router {
@@ -39,7 +46,7 @@ pub fn app<U: Upstream + 'static>(gateway: Gateway<U>) -> axum::Router {
 }
 
 impl<U> Gateway<U> {
-    fn team(&self, headers: &HeaderMap) -> Option<&Budget> {
+    fn team(&self, headers: &HeaderMap) -> Option<&Team> {
         let text = |name: &str| headers.get(name)?.to_str().ok();
         let key = text("x-api-key").or_else(|| text("authorization")?.strip_prefix("Bearer "))?;
         self.teams.get(&hash(key))
@@ -51,11 +58,11 @@ async fn messages<U: Upstream + 'static>(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    let Some(budget) = gateway.team(&headers) else {
+    let Some(Team { budget, hide }) = gateway.team(&headers) else {
         return no_key();
     };
     let invalid = |message: &str| error(StatusCode::BAD_REQUEST, "invalid_request_error", message);
-    let Ok(body) = serde_json::from_slice::<Value>(&body) else {
+    let Ok(mut body) = serde_json::from_slice::<Value>(&body) else {
         return invalid("The body is not valid JSON");
     };
     if body["stream"] == true {
@@ -64,6 +71,10 @@ async fn messages<U: Upstream + 'static>(
     // Beta features can change the price.
     if headers.contains_key("anthropic-beta") {
         return invalid("This gateway doesn't pass on beta features. Remove `anthropic-beta`");
+    }
+    let mut vault = Vault::default();
+    if *hide {
+        vault.hide_request(&mut body);
     }
     let params: MessageCreateParams = match serde_json::from_value(body) {
         Ok(params) => params,
@@ -76,7 +87,17 @@ async fn messages<U: Upstream + 'static>(
                 ("x-gateway-tries", answer.tries.to_string()),
                 ("x-gateway-cost-usd", usd(answer.cost)),
             ];
-            (headers, Json(answer.message)).into_response()
+            let hidden = [("x-gateway-hidden", vault.len().to_string())];
+            if vault.is_empty() {
+                return (headers, hidden, Json(answer.message)).into_response();
+            }
+            match serde_json::to_value(&answer.message) {
+                Ok(mut message) => {
+                    vault.restore_answer(&mut message);
+                    (headers, hidden, Json(message)).into_response()
+                }
+                Err(_) => error(StatusCode::BAD_GATEWAY, "api_error", "Unreadable answer"),
+            }
         }
         Err(refusal) => {
             let message = refusal.to_string();
@@ -106,7 +127,7 @@ async fn budget<U: Upstream + 'static>(
     State(gateway): State<Arc<Gateway<U>>>,
     headers: HeaderMap,
 ) -> Response {
-    let Some(budget) = gateway.team(&headers) else {
+    let Some(Team { budget, .. }) = gateway.team(&headers) else {
         return no_key();
     };
     let balance = budget.balance();

@@ -10,6 +10,7 @@ same questions, and the result is published whatever it shows.
 | [MCP server for code search](crates/code-search-mcp/README.md) | Measured | Callers it calls sure are right 95% of the time, against 42% for grep; but it finds fewer |
 | [LLM gateway](crates/gateway/README.md) | Measured in a simulation | Retries hardly help in an outage. A second model does, if the gateway stops asking the silent one |
 | [Semantic cache](crates/semantic-cache/README.md) | Measured | Even the strictest setting reuses a wrong answer 6% of the time. Similar isn't the same |
+| [Guardrails](crates/guardrails/README.md) | Measured | Rules hide 95% of keys, cards, phone numbers and the like, but almost no names or addresses |
 | Structured output, agentic RAG | Not built | |
 
 It is part of a [larger plan](https://github.com/jagadeesh1991/rust-agent-harness/blob/main/docs/PLAN.md) with
@@ -61,6 +62,7 @@ Needs Rust 1.94.1 or later, a C compiler, `curl` and `tar`.
 | `crates/code-index` | Parser, chunks, keyword search and callers, shared by the next two |
 | `crates/code-search-mcp` | The MCP server |
 | `crates/gateway` | The LLM gateway and its simulation |
+| `crates/guardrails` | Hides secrets and personal data from a model |
 | `crates/semantic-cache` | Reuses answers to similar questions |
 | `crates/local-models` | The two small models, shared by the previous and the next one |
 | `crates/retrieval` | The seven systems, the questions, and the scoring |

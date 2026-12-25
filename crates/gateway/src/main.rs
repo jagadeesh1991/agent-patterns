@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, ensure};
 use gateway::budget::{Budget, USD};
-use gateway::http::{Gateway, app, hash};
+use gateway::http::{self, Gateway, app, hash};
 use gateway::price::is_priced;
 use gateway::route::{Policy, Router};
 use serde::Deserialize;
@@ -22,6 +22,8 @@ struct Team {
     name: String,
     key_sha256: String,
     budget_usd: u32,
+    #[serde(default)]
+    hide_private_data: bool,
 }
 
 #[tokio::main]
@@ -48,8 +50,11 @@ async fn main() -> Result<()> {
     let mut teams = HashMap::new();
     for team in config.team {
         let budget = Budget::new(u64::from(team.budget_usd) * USD);
+        let hide = team.hide_private_data;
         ensure!(
-            teams.insert(team.key_sha256, budget).is_none(),
+            teams
+                .insert(team.key_sha256, http::Team { budget, hide })
+                .is_none(),
             "The key of {} is used twice",
             team.name
         );

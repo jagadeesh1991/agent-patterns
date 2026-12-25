@@ -83,6 +83,11 @@ flowchart LR
 answers take seconds, so when 100 programs start together, the first results can all be errors, and a healthy model was shut
 out. A test now repeats that case.
 
+## Hide private data
+
+With `hide_private_data = true`, a team's secrets and personal data are replaced before a request leaves, and personal data
+comes back in the answer. What that catches and misses: [guardrails](../guardrails/README.md).
+
 ## Limits
 
 - No streaming, images, documents, server tools or beta features. It refuses them instead of ignoring them.

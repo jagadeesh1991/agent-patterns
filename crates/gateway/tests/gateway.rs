@@ -8,7 +8,7 @@ use anthropic::transport::mock::MockHttpClient;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Request, Response};
 use gateway::budget::{Balance, Budget, USD};
-use gateway::http::{Gateway, app, hash};
+use gateway::http::{Gateway, Team, app, hash};
 use gateway::route::{Policy, Router};
 use serde_json::{Value, json};
 use tokio::time::Instant;
@@ -35,7 +35,11 @@ fn start(limit: u64, policy: Policy) -> Test {
         [vec![OPUS.into(), SONNET.into()]],
         policy,
     );
-    let teams = HashMap::from([(hash("team-key"), budget.clone())]);
+    let teams = HashMap::from([true, false].map(|hide| {
+        let key = if hide { "careful-key" } else { "team-key" };
+        let budget = budget.clone();
+        (hash(key), Team { budget, hide })
+    }));
     Test {
         api,
         app: app(Gateway { router, teams }),
@@ -293,4 +297,41 @@ async fn what_the_gateway_cannot_do_is_refused_and_not_ignored() {
 #[test]
 fn the_example_configuration_has_the_right_hash() {
     assert!(include_str!("../example.toml").contains(&hash("demo-key")));
+}
+
+#[tokio::test(start_paused = true)]
+async fn private_data_stays_here_and_comes_back_in_the_answer() {
+    let test = start(USD, Policy::default());
+    let answer = reply(OPUS).replace("Hi", "I wrote to [EMAIL_1], not to [SECRET_1]");
+    test.api.push_json(200, answer.clone());
+    test.api.push_json(200, answer);
+    let mut body = hello();
+    body["messages"][0]["content"] = "Write to ana@example.com, password: Tr0ub4dor&3".into();
+
+    let (status, headers, message) = test.send("careful-key", body.clone()).await;
+    assert_eq!(
+        (status, &headers["x-gateway-hidden"]),
+        (200, &"2".parse().unwrap())
+    );
+    assert_eq!(
+        message["content"][0]["text"],
+        "I wrote to ana@example.com, not to [SECRET_1]"
+    );
+    test.send("team-key", body).await;
+
+    let sent: Vec<_> = test
+        .api
+        .requests()
+        .iter()
+        .map(|request| request.json().to_string())
+        .collect();
+    assert!(
+        sent[0].contains("Write to [EMAIL_1], password: [SECRET_1]"),
+        "{}",
+        sent[0]
+    );
+    assert!(
+        sent[1].contains("ana@example.com"),
+        "it is off for this team"
+    );
 }

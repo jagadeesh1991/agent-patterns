@@ -11,3 +11,5 @@ name = "demo"
 # The hash of the key `demo-key`. Make your own: gateway hash < key.txt
 key_sha256 = "c48a01f49fd0f2cc404bc3cbbc80e91457a3d41bb429a695243de4c61794155c"
 budget_usd = 5
+# Replaces secrets, email addresses, card numbers and more by placeholders such as [EMAIL_1]. Off by default.
+hide_private_data = true
