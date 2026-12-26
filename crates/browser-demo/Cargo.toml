@@ -5,12 +5,13 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
-description = "Guardrails, the cache's word check and the regression gate as WebAssembly, for agents.nayamgrid.com"
+description = "Guardrails, the cache's word check, the regression gate and earned permissions as WebAssembly, for agents.nayamgrid.com"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+earned-trust = { path = "../earned-trust" }
 evals = { path = "../evals" }
 guardrails = { path = "../guardrails" }
 semantic-cache = { path = "../semantic-cache", default-features = false }

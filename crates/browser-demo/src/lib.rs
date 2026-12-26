@@ -1,9 +1,10 @@
-//! Three of the engines, for a web page. Nothing here decides anything: it calls the same code as the programs.
+//! Four of the engines, for a web page. Nothing here decides anything: it calls the same code as the programs.
 //!
 //! The page writes a JSON request to memory from [`allocate`] and calls [`run`]. No text leaves the browser.
 
 use std::collections::BTreeMap;
 
+use earned_trust::{Route, Terms, Trust};
 use evals::{Verdict, gate};
 use guardrails::Vault;
 use semantic_cache::{Difference, differs};
@@ -13,8 +14,14 @@ use serde_json::{Value, json};
 const TOLERANCE: f64 = 0.02;
 const MOST_TASKS: u64 = 1_000;
 
-/// Answers `{"demo": "guardrails", "text": …}`, `{"demo": "cache", "a": …, "b": …}` or
-/// `{"demo": "gate", "tasks": …, "passed": …, "broken": …, "repaired": …}`. `None` if the request is anything else.
+/// How many pieces of work the simulated agent does. Halfway, its share of mistakes changes.
+const WORK: u32 = 600;
+
+/// Answers one of these, and `None` if the request is anything else:
+/// - `{"demo": "guardrails", "text": …}`
+/// - `{"demo": "cache", "a": …, "b": …}`
+/// - `{"demo": "gate", "tasks": …, "passed": …, "broken": …, "repaired": …}`
+/// - `{"demo": "trust", "limit": …, "before": …, "after": …, "seed": …}`, with shares of mistakes in percent
 pub fn answer(request: &str) -> Option<Value> {
     let request: Value = serde_json::from_str(request).ok()?;
     let text = |name: &str| request.get(name)?.as_str();
@@ -56,8 +63,51 @@ pub fn answer(request: &str) -> Option<Value> {
                 "change": change.mean, "low": change.low, "high": change.high,
             }))
         }
+        "trust" => {
+            let percent = |name: &str| Some(request.get(name)?.as_f64()? / 100.0);
+            let limit = percent("limit")?;
+            let terms = Terms::new(limit, limit / 5.0, 0.05, 0.1)?;
+            let mistakes = [percent("before")?, percent("after")?];
+            Some(json!({
+                "first": terms.first_checks(),
+                "steps": simulate(terms, mistakes, request.get("seed")?.as_u64()?),
+            }))
+        }
         _ => None,
     }
+}
+
+/// One letter for each piece of work. `c`, `s` and `a`: checked by a person before, checked after, or not at all. In
+/// upper case if it was wrong.
+fn simulate(terms: Terms, mistakes: [f64; 2], mut seed: u64) -> String {
+    // SplitMix64.
+    let mut share = || {
+        seed = seed.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        let mut z = seed;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        ((z ^ (z >> 31)) >> 11) as f64 / (1_u64 << 53) as f64
+    };
+    let mut trust = Trust::new(terms);
+    (0..WORK)
+        .map(|i| {
+            let correct = share() >= mistakes[usize::from(i >= WORK / 2)];
+            let route = trust.route(&(), share());
+            if route != Route::Alone {
+                trust.checked(&(), correct);
+            }
+            let letter = match route {
+                Route::Person => 'c',
+                Route::Sample => 's',
+                Route::Alone => 'a',
+            };
+            if correct {
+                letter
+            } else {
+                letter.to_ascii_uppercase()
+            }
+        })
+        .collect()
 }
 
 /// Memory for `len` bytes. [`run`] frees it.
@@ -141,8 +191,32 @@ mod tests {
     }
 
     #[test]
+    fn trust_is_earned_and_lost() {
+        let ask = |before: f64, after: f64| {
+            let request =
+                json!({"demo": "trust", "limit": 5, "before": before, "after": after, "seed": 1});
+            let answer = answer(&request.to_string()).unwrap();
+            assert_eq!(answer["first"], 73);
+            answer["steps"].as_str().unwrap().to_owned()
+        };
+        let perfect = ask(0.0, 0.0);
+        assert_eq!(perfect.find(|c| c != 'c'), Some(73));
+        // Worse from the middle on: a sample finds it, and a person checks again until the end.
+        let worse = ask(0.0, 50.0);
+        let found = worse.find('S').unwrap();
+        assert!((300..400).contains(&found), "{worse}");
+        assert!(worse[found + 1..].chars().all(|c| matches!(c, 'c' | 'C')));
+    }
+
+    #[test]
     fn other_requests_get_no_answer() {
-        for request in ["", "{}", r#"{"demo":"x"}"#, r#"{"demo":"gate","tasks":-1}"#] {
+        for request in [
+            "",
+            "{}",
+            r#"{"demo":"x"}"#,
+            r#"{"demo":"gate","tasks":-1}"#,
+            r#"{"demo":"trust","limit":0}"#,
+        ] {
             assert_eq!(answer(request), None, "{request}");
         }
     }

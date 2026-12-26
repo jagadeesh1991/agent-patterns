@@ -321,6 +321,7 @@ dependencies = [
 name = "browser-demo"
 version = "0.1.0"
 dependencies = [
+ "earned-trust",
  "evals",
  "guardrails",
  "semantic-cache",
