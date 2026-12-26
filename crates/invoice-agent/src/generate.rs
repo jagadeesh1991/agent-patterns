@@ -72,10 +72,10 @@ pub struct Case {
 }
 
 #[derive(Clone, Copy)]
-struct Date {
-    year: i64,
-    month: i64,
-    day: i64,
+pub(crate) struct Date {
+    pub year: i64,
+    pub month: i64,
+    pub day: i64,
 }
 
 pub const MONTHS: [&str; 12] = [
@@ -111,7 +111,7 @@ impl Date {
         self
     }
 
-    fn add_months(mut self, months: i64) -> Self {
+    pub fn add_months(mut self, months: i64) -> Self {
         let all = self.year * 12 + self.month - 1 + months;
         (self.year, self.month) = (all.div_euclid(12), all.rem_euclid(12) + 1);
         self
@@ -126,7 +126,7 @@ impl Date {
         format!("{}-{:02}", self.year, self.month)
     }
 
-    fn write(self, layout: usize) -> String {
+    pub fn write(self, layout: usize) -> String {
         let Self { year, month, day } = self;
         match layout {
             0 => format!("{year}-{month:02}-{day:02}"),
