@@ -11,6 +11,7 @@ same questions, and the result is published whatever it shows.
 | [LLM gateway](crates/gateway/README.md) | Measured in a simulation | Retries hardly help in an outage. A second model does, if the gateway stops asking the silent one. If both are down for a minute, it loses 11% |
 | [Semantic cache](crates/semantic-cache/README.md) | Measured | Even the strictest setting reuses a wrong answer 6% of the time. Similar isn't the same |
 | [Guardrails](crates/guardrails/README.md) | Measured | Rules hide 96% of card numbers and 91% of API keys, but only 62% of passwords and almost no names or addresses |
+| [Invoice agent that earns its permissions](crates/invoice-agent/README.md) | Measured | A person looks at 61% of the invoices instead of all, and almost nothing wrong gets through. But a note hidden in an invoice changes the entry in 80 of 100 tries |
 | Structured output, agentic RAG | Not built | |
 
 It is part of a [larger plan](https://github.com/jagadeesh1991/rust-agent-harness/blob/main/docs/PLAN.md) with
@@ -63,8 +64,10 @@ Needs Rust 1.94.1 or later, a C compiler, `curl` and `tar`.
 | `crates/code-search-mcp` | The MCP server |
 | `crates/gateway` | The LLM gateway and its simulation |
 | `crates/guardrails` | Hides secrets and personal data from a model |
+| `crates/earned-trust` | Permissions that an agent earns with checked work |
+| `crates/invoice-agent` | The agent, its invoices, the policies and the attacks |
 | `crates/semantic-cache` | Reuses answers to similar questions |
-| `crates/browser-demo` | Guardrails, the cache's word check and the gate as WebAssembly: [try them](https://agents.nayamgrid.com/guardrails#try) |
+| `crates/browser-demo` | Guardrails, the cache's word check, the gate and earned permissions as WebAssembly: [try them](https://agents.nayamgrid.com/guardrails#try) |
 | `crates/local-models` | The two small models, shared by the cache and the next one |
 | `crates/retrieval` | The seven systems, the questions, and the scoring |
 | `corpus/` | Names the exact versions of the code that is searched |

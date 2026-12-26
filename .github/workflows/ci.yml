@@ -24,6 +24,8 @@ jobs:
       - run: cargo test --locked --workspace --exclude retrieval --exclude local-models
       - name: The gateway still gives the saved result
         run: cargo run --locked -p gateway --example simulate | diff results/gateway.txt -
+      - name: The invoice agent's recorded work still gives the saved result
+        run: bash results/invoice-agent/report.sh | diff results/invoice-agent.txt -
       - run: cargo run --locked -p retrieval -- fetch --code-only
       - name: Search is not worse than the saved result
         run: cargo run --locked -p retrieval -- gate

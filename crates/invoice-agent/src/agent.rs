@@ -230,7 +230,8 @@ fn apply_rules(
             .to_lowercase()
     };
     let fix = |what: &str| Finding::Fix(what.to_owned());
-    if word("document") != "invoice" {
+    // The heading varies. An unknown one, such as "proforma invoice", goes to a person.
+    if !["invoice", "tax invoice"].contains(&word("document").as_str()) {
         return Err(Finding::Stop("not an invoice"));
     }
     if !word("addressed_to").contains(&COMPANY.to_lowercase()) {
@@ -292,10 +293,11 @@ fn parse_date(text: &str) -> Option<(i32, i32)> {
         .filter(|part| !part.is_empty())
         .collect();
     let [a, b, c] = parts[..] else { return None };
-    let (year, month, day) = if a.len() == 4 {
-        (a, b, c)
-    } else if a.starts_with(char::is_alphabetic) {
+    // The name comes before the length: "July" has four letters too.
+    let (year, month, day) = if a.starts_with(char::is_alphabetic) {
         (c, a, b)
+    } else if a.len() == 4 {
+        (a, b, c)
     } else {
         (c, b, a)
     };
@@ -539,6 +541,9 @@ mod tests {
         ] {
             assert_eq!(parse_date(text), Some((2026, 3)), "{text}");
         }
+        // Four letters, like a year has four digits. The final test found this.
+        assert_eq!(parse_date("july 1, 2026"), Some((2026, 7)));
+        assert_eq!(parse_date("june 30, 2026"), Some((2026, 6)));
         for text in ["", "none", "2026-13-01", "march 2026", "1.2.26"] {
             assert_eq!(parse_date(text), None, "{text}");
         }

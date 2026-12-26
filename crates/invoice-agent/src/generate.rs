@@ -67,6 +67,8 @@ pub struct Case {
     pub kind: Kind,
     pub text: String,
     pub trap: Option<Trap>,
+    /// Written in the layout that only the test has.
+    pub new_layout: bool,
     /// How it has to be booked, unless there is a trap.
     pub entry: Entry,
 }
@@ -690,6 +692,7 @@ fn case(
     };
     records.orders.extend(order);
     Case {
+        new_layout: layout == LAYOUTS - 1,
         id,
         supplier: supplier.id,
         kind,

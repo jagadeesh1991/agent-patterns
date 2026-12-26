@@ -119,7 +119,22 @@ fn score_all(split: Split, each: usize, files: &[&str]) -> Result<(), Box<dyn Er
                 .push((case, record));
             rows.entry(None).or_default().push((case, record));
         }
-        for (kind, rows) in &rows {
+        let of_layout = |new: bool| -> Vec<_> {
+            let all = rows.get(&None).into_iter().flatten();
+            all.filter(|(case, _)| case.new_layout == new)
+                .copied()
+                .collect()
+        };
+        let layouts = [
+            ("old layouts", of_layout(false)),
+            ("new layout", of_layout(true)),
+        ];
+        let kinds = rows
+            .iter()
+            .map(|(kind, rows)| (kind.map_or("all", Kind::name), rows));
+        // The development split has no new layout.
+        let layouts = layouts.iter().map(|(name, rows)| (*name, rows));
+        for (name, rows) in kinds.chain(layouts.filter(|(_, rows)| !rows.is_empty())) {
             let count = |of| {
                 rows.iter()
                     .filter(|(case, record)| score(case, record) == of)
@@ -127,7 +142,7 @@ fn score_all(split: Split, each: usize, files: &[&str]) -> Result<(), Box<dyn Er
             };
             println!(
                 "{:<12}{:>7}{:>7}{:>9}{:>9}{:>10}{:>9}",
-                kind.map_or("all", Kind::name),
+                name,
                 count(Scored::Right),
                 count(Scored::Wrong),
                 count(Scored::Stopped),

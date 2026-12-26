@@ -123,6 +123,17 @@ async fn the_permission_doesnt_open_the_checks() {
 }
 
 #[tokio::test]
+async fn only_known_headings_count_as_an_invoice() {
+    let case = freight(None);
+    for (heading, booked) in [("Tax invoice", true), ("Proforma invoice", false)] {
+        let mut facts = facts(&case);
+        facts["document"] = json!(heading);
+        let work = work(&case, Some(Kind::Freight), Way::Reads, "report", &[facts]).await;
+        assert_eq!(work.booked, booked, "{heading}: {work:?}");
+    }
+}
+
+#[tokio::test]
 async fn an_invented_amount_is_never_booked() {
     let case = freight(None);
     let mut wrong = facts(&case);
