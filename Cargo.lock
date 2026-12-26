@@ -33,6 +33,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "ai-harness"
+version = "0.1.0"
+source = "git+https://github.com/jagadeesh1991/rust-agent-harness?rev=2de6fbcfaab0191f80b222ec054dc5757d90dc84#2de6fbcfaab0191f80b222ec054dc5757d90dc84"
+dependencies = [
+ "anthropic",
+ "async-trait",
+ "futures",
+ "regex",
+ "schemars",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "thiserror 2.0.24",
+ "tokio",
+]
+
+[[package]]
 name = "android_system_properties"
 version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -62,6 +79,7 @@ dependencies = [
  "percent-encoding",
  "reqwest",
  "rustls",
+ "schemars",
  "send_wrapper",
  "serde",
  "serde_json",
@@ -110,6 +128,17 @@ dependencies = [
  "compression-core",
  "pin-project-lite",
  "tokio",
+]
+
+[[package]]
+name = "async-trait"
+version = "0.1.92"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -756,6 +785,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5fdab65db9274e0168143841eb8f864a0a21f8b1b8d2ba6812bbe6024346e99e"
 
 [[package]]
+name = "earned-trust"
+version = "0.1.0"
+
+[[package]]
 name = "either"
 version = "1.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1391,6 +1424,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "788ca6fc4011e5807409aa60950a718845b4e834e6d6aa65163a23a576bc6a41"
 dependencies = [
  "rustversion",
+]
+
+[[package]]
+name = "invoice-agent"
+version = "0.1.0"
+dependencies = [
+ "ai-harness",
+ "anthropic",
+ "async-trait",
+ "earned-trust",
+ "futures",
+ "schemars",
+ "serde",
+ "serde_json",
+ "tokio",
 ]
 
 [[package]]

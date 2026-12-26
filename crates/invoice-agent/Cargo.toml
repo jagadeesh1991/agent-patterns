@@ -1,0 +1,22 @@
+[package]
+name = "invoice-agent"
+version = "0.1.0"
+description = "An agent that books invoices, and earns the permission to do it alone"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+ai-harness = { git = "https://github.com/jagadeesh1991/rust-agent-harness", rev = "2de6fbcfaab0191f80b222ec054dc5757d90dc84" }
+anthropic = { version = "0.5.0", features = ["schemars"] }
+async-trait = "0.1.92"
+earned-trust = { path = "../earned-trust" }
+futures = "0.3.34"
+schemars = "1.2.3"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1.55.0", features = ["macros", "rt-multi-thread"] }
+
+[dev-dependencies]
+anthropic = { version = "0.5.0", features = ["schemars", "test-util"] }
